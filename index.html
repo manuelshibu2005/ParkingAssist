@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Smart Parking Assistant — an Arduino-based parking aid using ultrasonic distance sensing, traffic-light guidance, and buzzer alerts." />
+  <title>Smart Parking Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Navigation -->
+  <header class="site-header">
+    <nav class="nav container">
+      <a class="brand" href="#top" aria-label="Smart Parking Assistant home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M7 7h4.5a3.5 3.5 0 1 1 0 7H9v3H7V7Z" fill="currentColor"/>
+            <path d="M9 9v3h2.5a1.5 1.5 0 0 0 0-3H9Z" fill="#F7F4FB"/>
+            <circle cx="18.5" cy="16.5" r="2.5" fill="#B6FF5C"/>
+          </svg>
+        </span>
+        <span class="brand-name">Smart Parking Assistant</span>
+      </a>
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="nav-links" id="nav-links">
+        <a href="#intro">Introduction</a>
+        <a href="#solution">Solution</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#demo">Demo</a>
+        <a href="#components">Components</a>
+        <a href="#conclusion" class="nav-pill">Conclusion</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- TITLE SLIDE / HERO -->
+    <section class="hero" id="title-slide">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            Arduino-Based Parking Aid
+          </p>
+          <p class="pres-tag">Arduino &bull; Embedded Systems &bull; Smart Mobility</p>
+          <h1>Smart Parking<br><span class="highlight">Assistant</span></h1>
+          <p class="hero-lead">
+            An Arduino-based parking aid that measures distance using an ultrasonic sensor and guides the
+            driver with traffic-light indicators and buzzer alerts — making parking safer and easier.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#demo">View Demo</a>
+            <a class="btn btn-secondary" href="#how-it-works">How it works</a>
+          </div>
+
+          <div class="presenter-card">
+            <div class="presenter-row">
+              <div class="presenter-item">
+                <span class="presenter-label">Project</span>
+                <span class="presenter-value">Smart Parking Assistant</span>
+              </div>
+              <div class="presenter-item">
+                <span class="presenter-label">Platform</span>
+                <span class="presenter-value">Arduino Uno + Sensors</span>
+              </div>
+              <div class="presenter-item">
+                <span class="presenter-label">Interface</span>
+                <span class="presenter-value">USB Serial (9600 baud)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="device-card">
+            <div class="device-card-top">
+              <span class="device-label">LIVE SYSTEM PREVIEW</span>
+              <span class="device-badge">AUTO MODE</span>
+            </div>
+            <div class="distance-display">
+              <div class="distance-ring">
+                <svg viewBox="0 0 160 160" class="ring-svg" aria-hidden="true">
+                  <circle cx="80" cy="80" r="70" class="ring-track"/>
+                  <circle cx="80" cy="80" r="70" class="ring-progress" id="ringProgress"/>
+                </svg>
+                <div class="distance-readout">
+                  <span class="distance-number" id="demoDistance">24</span>
+                  <span class="distance-unit">cm</span>
+                </div>
+              </div>
+              <p class="distance-zone" id="demoZone">SAFE ZONE</p>
+              <p class="distance-note">Simulated reading for presentation</p>
+            </div>
+            <div class="signal-lights" aria-label="Traffic light indicator">
+              <div class="signal" id="signalDanger">
+                <span class="signal-lamp"></span>
+                <span class="signal-name">DANGER</span>
+              </div>
+              <div class="signal" id="signalWarning">
+                <span class="signal-lamp"></span>
+                <span class="signal-name">WARNING</span>
+              </div>
+              <div class="signal active-safe" id="signalSafe">
+                <span class="signal-lamp"></span>
+                <span class="signal-name">SAFE</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-wave" aria-hidden="true">
+        <svg viewBox="0 0 1440 90" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M0,40 C180,90 360,90 540,60 C720,30 900,0 1080,20 C1260,40 1380,70 1440,60 L1440,90 L0,90 Z" fill="#ffffff"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- SLIDE 1: INTRODUCTION / PROBLEM -->
+    <section class="section slide-section" id="intro">
+      <div class="container">
+        <div class="slide-heading">
+          <div class="slide-number">01</div>
+          <div>
+            <p class="eyebrow"><span class="eyebrow-dot"></span>Introduction</p>
+            <h2>The problem: parking in tight spaces</h2>
+            <p class="section-lead">
+              Parking in narrow or crowded areas can be difficult. Drivers often misjudge the distance to walls
+              or obstacles, which can lead to minor collisions, scratches, or stress.
+            </p>
+          </div>
+        </div>
+
+        <div class="overview-grid">
+          <div class="overview-card">
+            <div class="icon-wrap">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8v5l3 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.7"/></svg>
+            </div>
+            <h3>Hard to judge distance</h3>
+            <p>Drivers have limited visibility of the exact gap between the vehicle and an obstacle, especially at low speeds.</p>
+          </div>
+          <div class="overview-card">
+            <div class="icon-wrap">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="16" r="0.8" fill="currentColor"/></svg>
+            </div>
+            <h3>Risk of collision</h3>
+            <p>Small miscalculations while reversing or parking can cause damage to vehicles and property.</p>
+          </div>
+          <div class="overview-card">
+            <div class="icon-wrap">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 10h.01M15 10h.01M8 15c1.2 1 2.6 1.5 4 1.5s2.8-.5 4-1.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.7"/></svg>
+            </div>
+            <h3>Stressful experience</h3>
+            <p>Tight parking situations increase driver stress and reduce confidence, particularly for new drivers.</p>
+          </div>
+          <div class="overview-card">
+            <div class="icon-wrap">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 12l2 2 4-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.7"/></svg>
+            </div>
+            <h3>Need for a simple aid</h3>
+            <p>A clear, real-time distance indicator can help drivers park accurately without expensive systems.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: SOLUTION -->
+    <section class="section section-soft slide-section" id="solution">
+      <div class="container">
+        <div class="slide-heading">
+          <div class="slide-number">02</div>
+          <div>
+            <p class="eyebrow"><span class="eyebrow-dot"></span>Proposed Solution</p>
+            <h2>A smart parking assistant using Arduino</h2>
+            <p class="section-lead">
+              Our solution uses an ultrasonic sensor to continuously measure distance and provides instant feedback
+              through a traffic-light system and a buzzer. It is low-cost, easy to build, and effective.
+            </p>
+          </div>
+        </div>
+
+        <div class="solution-layout">
+          <div class="solution-points">
+            <div class="point-card">
+              <div class="point-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v3m0 12v3M4.2 7.2l2.1 2.1m11.4 5.4 2.1 2.1M3 12h3m12 0h3M4.2 16.8l2.1-2.1m11.4-5.4 2.1-2.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.7"/></svg>
+              </div>
+              <div>
+                <h3>Real-time distance measurement</h3>
+                <p>The HC-SR04 ultrasonic sensor detects the distance to nearby objects and updates readings every 300 ms.</p>
+              </div>
+            </div>
+            <div class="point-card">
+              <div class="point-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="7" r="2" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="2" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="17" r="2" stroke="currentColor" stroke-width="1.7"/><rect x="7" y="3" width="10" height="18" rx="5" stroke="currentColor" stroke-width="1.7"/></svg>
+              </div>
+              <div>
+                <h3>Traffic-light visual guidance</h3>
+                <p>Three indicators (Safe, Warning, Danger) give an immediate, easy-to-understand signal to the driver.</p>
+              </div>
+            </div>
+            <div class="point-card">
+              <div class="point-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5a7 7 0 0 1 7 7m-11 0a4 4 0 0 1 4-4m-7 4a10 10 0 0 1 10-10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
+              </div>
+              <div>
+                <h3>Audible buzzer alerts</h3>
+                <p>The buzzer beeps faster as the object gets closer, providing a warning even when the driver isn't looking at the lights.</p>
+              </div>
+            </div>
+            <div class="point-card">
+              <div class="point-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 20h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              </div>
+              <div>
+                <h3>Serial control & monitoring</h3>
+                <p>A USB serial interface (and a Java Swing desktop app) allows mode control, sound toggling, and live monitoring.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="objective-box">
+            <h3>Project objectives</h3>
+            <ul class="check-list">
+              <li><span class="check" aria-hidden="true">&#10003;</span><span>Measure obstacle distance accurately in real time</span></li>
+              <li><span class="check" aria-hidden="true">&#10003;</span><span>Classify distance into Safe, Warning, and Danger zones</span></li>
+              <li><span class="check" aria-hidden="true">&#10003;</span><span>Provide clear visual and audio feedback to the driver</span></li>
+              <li><span class="check" aria-hidden="true">&#10003;</span><span>Allow manual control and configuration via serial commands</span></li>
+              <li><span class="check" aria-hidden="true">&#10003;</span><span>Build a simple, affordable, and practical prototype</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: HOW IT WORKS -->
+    <section class="section slide-section" id="how-it-works">
+      <div class="container">
+        <div class="slide-heading">
+          <div class="slide-number">03</div>
+          <div>
+            <p class="eyebrow"><span class="eyebrow-dot"></span>System Working</p>
+            <h2>How the system works</h2>
+            <p class="section-lead">
+              The Arduino reads distance from the ultrasonic sensor, decides the zone, and activates the appropriate light and buzzer pattern.
+            </p>
+          </div>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">STEP 1</div>
+            <h3>Sense</h3>
+            <p>The HC-SR04 sensor sends an ultrasonic pulse and measures the echo time to calculate the distance in centimeters.</p>
+          </div>
+          <div class="step-connector" aria-hidden="true">
+            <svg width="40" height="24" viewBox="0 0 40 24" fill="none"><path d="M0 12h34m-6-5 6 5-6 5" stroke="#B6FF5C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="step-card">
+            <div class="step-num">STEP 2</div>
+            <h3>Decide</h3>
+            <p>The Arduino compares the measured distance with the danger limit and classifies it as <strong>SAFE</strong>, <strong>WARNING</strong>, or <strong>DANGER</strong>.</p>
+          </div>
+          <div class="step-connector" aria-hidden="true">
+            <svg width="40" height="24" viewBox="0 0 40 24" fill="none"><path d="M0 12h34m-6-5 6 5-6 5" stroke="#B6FF5C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="step-card">
+            <div class="step-num">STEP 3</div>
+            <h3>Alert</h3>
+            <p>The corresponding LED turns on and the buzzer beeps at the right speed, giving the driver instant guidance.</p>
+          </div>
+        </div>
+
+        <div class="zones-panel">
+          <h3 class="zones-title">Distance zones &amp; output behavior</h3>
+          <div class="zones-grid">
+            <div class="zone-item">
+              <div class="zone-bar zone-bar-safe"></div>
+              <div class="zone-info">
+                <span class="zone-name">SAFE</span>
+                <span class="zone-desc">Distance &gt; 2 &times; danger limit</span>
+                <span class="zone-behavior">Safe indicator ON &bull; Buzzer silent</span>
+              </div>
+            </div>
+            <div class="zone-item">
+              <div class="zone-bar zone-bar-warning"></div>
+              <div class="zone-info">
+                <span class="zone-name">WARNING</span>
+                <span class="zone-desc">Between 1&times; and 2&times; danger limit</span>
+                <span class="zone-behavior">Warning indicator ON &bull; Slow beep (700 ms)</span>
+              </div>
+            </div>
+            <div class="zone-item">
+              <div class="zone-bar zone-bar-danger"></div>
+              <div class="zone-info">
+                <span class="zone-name">DANGER</span>
+                <span class="zone-desc">&le; danger limit (default 15 cm)</span>
+                <span class="zone-behavior">Danger indicator ON &bull; Fast beep (200 ms)</span>
+              </div>
+            </div>
+          </div>
+          <p class="zones-note">The danger limit is configurable from <strong>5 to 50 cm</strong> using the serial command <code>LIMIT:&lt;value&gt;</code> or the Swing desktop app.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: DEMO (PHOTO + VIDEO) -->
+    <section class="section section-soft slide-section" id="demo">
+      <div class="container">
+        <div class="slide-heading">
+          <div class="slide-number">04</div>
+          <div>
+            <p class="eyebrow"><span class="eyebrow-dot"></span>Project Demo</p>
+            <h2>Project demonstration</h2>
+            <p class="section-lead">
+              This section showcases the working prototype. The demo video is included below, and there is space to add a project photo as well.
+            </p>
+          </div>
+        </div>
+
+        <div class="media-grid">
+          <!-- PHOTO PLACEHOLDER -->
+          <div class="media-card">
+            <div class="media-card-header">
+              <h3>Project Photo</h3>
+              <span class="media-pill">Photo</span>
+            </div>
+            <div class="media-placeholder" id="photo-placeholder">
+              <!-- 
+                TO ADD YOUR PHOTO:
+                Replace this entire <div class="media-placeholder">...</div> with:
+                <img class="media-image" src="photo.jpg" alt="Smart Parking Assistant project photo" />
+                (Put the image file in the same folder as index.html)
+              -->
+              <div class="placeholder-inner">
+                <div class="placeholder-icon">
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.6"/><circle cx="8.5" cy="9.5" r="1.5" fill="currentColor"/><path d="m3 16 5-5 4 4 2-2 5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <p class="placeholder-title">Add project photo here</p>
+                <p class="placeholder-text">Place your image in this <code>website</code> folder and replace this placeholder in <code>index.html</code>.</p>
+                <p class="placeholder-hint">Example: photo of the Arduino circuit / prototype</p>
+              </div>
+            </div>
+            <p class="media-caption"><strong>Figure 1:</strong> Smart Parking Assistant hardware prototype.</p>
+          </div>
+
+          <!-- VIDEO PLACEHOLDER -->
+          <div class="media-card">
+            <div class="media-card-header">
+              <h3>Demo Video</h3>
+              <span class="media-pill">Video</span>
+            </div>
+            <video class="media-video" controls preload="metadata">
+              <source src="demo.mp4" type="video/mp4" />
+              Your browser does not support the video tag.
+            </video>
+            <p class="media-caption"><strong>Figure 2:</strong> Working demo of the parking assistant responding to distance changes.</p>
+          </div>
+        </div>
+
+        <div class="demo-notes">
+          <div class="demo-note">
+            <span class="demo-note-label">What to show in the demo</span>
+            <p>Move an object closer to the ultrasonic sensor and show the indicator changing from Safe → Warning → Danger, along with the buzzer beep speed increasing.</p>
+          </div>
+          <div class="demo-note">
+            <span class="demo-note-label">Optional</span>
+            <p>Show the Java Swing desktop app receiving live distance/zone data and sending commands (mode, sound, limit) over USB serial.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: COMPONENTS -->
+    <section class="section slide-section" id="components">
+      <div class="container">
+        <div class="slide-heading">
+          <div class="slide-number">05</div>
+          <div>
+            <p class="eyebrow"><span class="eyebrow-dot"></span>Components &amp; Implementation</p>
+            <h2>Hardware components &amp; connections</h2>
+            <p class="section-lead">
+              The prototype is built using simple, affordable components connected to an Arduino board.
+            </p>
+          </div>
+        </div>
+
+        <div class="components-layout">
+          <div class="components-table-wrap">
+            <table class="components-table">
+              <thead>
+                <tr>
+                  <th>Component</th>
+                  <th>Purpose</th>
+                  <th>Connection / Pin</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="comp-name">Arduino Uno</span></td>
+                  <td>Main controller for sensing, logic, and outputs</td>
+                  <td><code>USB / 9600 baud</code></td>
+                </tr>
+                <tr>
+                  <td><span class="comp-name">Ultrasonic Sensor (HC-SR04)</span></td>
+                  <td>Measures distance to obstacle</td>
+                  <td><code>TRIG → D9</code> <code>ECHO → D10</code></td>
+                </tr>
+                <tr>
+                  <td><span class="comp-name">LED (Danger)</span></td>
+                  <td>Indicates object is too close</td>
+                  <td><code>D5</code></td>
+                </tr>
+                <tr>
+                  <td><span class="comp-name">LED (Warning)</span></td>
+                  <td>Indicates caution zone</td>
+                  <td><code>D6</code></td>
+                </tr>
+                <tr>
+                  <td><span class="comp-name">LED (Safe)</span></td>
+                  <td>Indicates safe distance</td>
+                  <td><code>D7</code></td>
+                </tr>
+                <tr>
+                  <td><span class="comp-name">Piezo Buzzer</span></td>
+                  <td>Audio alert for warning/danger</td>
+                  <td><code>D8</code></td>
+                </tr>
+                <tr>
+                  <td><span class="comp-name">Resistors / Wires / Breadboard</span></td>
+                  <td>Circuit connections and LED protection</td>
+                  <td><code>As per circuit</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="code-card">
+            <div class="code-card-header">
+              <span class="code-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+              <span class="code-title">Serial commands (9600 baud)</span>
+            </div>
+            <pre class="code-block"><code><span class="code-muted"># Mode control</span>
+MODE:AUTO
+MODE:MANUAL
+
+<span class="code-muted"># Manual light control</span>
+LIGHT:RED
+LIGHT:YELLOW
+LIGHT:GREEN
+LIGHT:OFF
+
+<span class="code-muted"># Sound control</span>
+SOUND:ON
+SOUND:OFF
+
+<span class="code-muted"># Danger limit (5-50 cm)</span>
+LIMIT:15
+
+<span class="code-muted"># Arduino responses</span>
+DIST:&lt;cm&gt;
+ZONE:SAFE|WARNING|DANGER
+OK:&lt;command&gt;
+ERR:&lt;reason&gt;</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: CONCLUSION -->
+    <section class="section section-soft slide-section" id="conclusion">
+      <div class="container">
+        <div class="slide-heading">
+          <div class="slide-number">06</div>
+          <div>
+            <p class="eyebrow"><span class="eyebrow-dot"></span>Conclusion</p>
+            <h2>Results &amp; conclusion</h2>
+            <p class="section-lead">
+              The Smart Parking Assistant successfully demonstrates a practical, low-cost solution for distance-based parking guidance using Arduino.
+            </p>
+          </div>
+        </div>
+
+        <div class="conclusion-grid">
+          <div class="conclusion-card">
+            <h3>What we achieved</h3>
+            <ul class="check-list">
+              <li><span class="check" aria-hidden="true">&#10003;</span><span>Built a working prototype that detects distance in real time</span></li>
+              <li><span class="check" aria-hidden="true">&#10003;</span><span>Implemented clear zone-based visual indicators (traffic lights)</span></li>
+              <li><span class="check" aria-hidden="true">&#10003;</span><span>Added buzzer alerts with different speeds for warning and danger</span></li>
+              <li><span class="check" aria-hidden="true">&#10003;</span><span>Enabled serial control and monitoring through a desktop app</span></li>
+            </ul>
+          </div>
+          <div class="conclusion-card">
+            <h3>Future improvements</h3>
+            <ul class="check-list">
+              <li><span class="check" aria-hidden="true">&#10003;</span><span>Add an LCD/OLED display to show distance directly on the device</span></li>
+              <li><span class="check" aria-hidden="true">&#10003;</span><span>Use multiple sensors for wider coverage</span></li>
+              <li><span class="check" aria-hidden="true">&#10003;</span><span>Design a compact enclosure for real vehicle mounting</span></li>
+              <li><span class="check" aria-hidden="true">&#10003;</span><span>Integrate wireless/mobile app monitoring</span></li>
+            </ul>
+          </div>
+          <div class="conclusion-card conclusion-card-accent">
+            <h3>Final takeaway</h3>
+            <p>
+              This project shows how embedded systems can solve everyday problems using simple components and smart logic.
+              The Smart Parking Assistant provides an intuitive way to prevent parking mishaps and improve driver confidence.
+            </p>
+            <div class="takeaway-badge">
+              <span class="takeaway-dot"></span>
+              Thank you
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M7 7h4.5a3.5 3.5 0 1 1 0 7H9v3H7V7Z" fill="currentColor"/>
+              <circle cx="18.5" cy="16.5" r="2.5" fill="#B6FF5C"/>
+            </svg>
+          </span>
+          <span class="brand-name">Smart Parking Assistant</span>
+        </div>
+        <p>Smart Parking Assistant &bull; Arduino-based parking aid</p>
+      </div>
+      <div class="footer-links">
+        <a href="#intro">Introduction</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#demo">Demo</a>
+        <a href="#components">Components</a>
+      </div>
+      <div class="footer-note">
+        <p>&copy; 2026 Smart Parking Assistant. Built with Arduino.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
